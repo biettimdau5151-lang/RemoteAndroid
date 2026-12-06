@@ -1,0 +1,43 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "**" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config ninja-build perl nasm autoconf automake libtool
+
+      - name: Setup Android SDK & NDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licenses & install NDK/CMake
+        run: |
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;29.0.13113456" "cmake;4.1.2"
+
+      - name: Build aFreeRDP Debug APK (arm64-v8a)
+        working-directory: client/Android/Studio
+        run: |
+          chmod +x gradlew
+          ./gradlew :aFreeRDP:assembleDebug --console=plain --no-daemon
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aFreeRDP-arm64-debug-apk
+          path: client/Android/Studio/aFreeRDP/build/outputs/apk/debug/*.apk
