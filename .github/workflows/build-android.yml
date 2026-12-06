@@ -22,13 +22,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y pkg-config ninja-build perl nasm autoconf automake libtool
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
-
       - name: Accept Android SDK licenses & install NDK/CMake
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;29.0.13113456" "cmake;4.1.2"
+          SDK_MANAGER="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$SDK_MANAGER" --licenses > /dev/null 2>&1 || true
+          "$SDK_MANAGER" "platforms;android-37" "build-tools;37.0.0" "ndk;29.0.13113456" "cmake;4.1.2"
 
       - name: Build aFreeRDP Debug APK (arm64-v8a)
         working-directory: client/Android/Studio
